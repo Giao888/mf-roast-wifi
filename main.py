@@ -1,47 +1,46 @@
-"""Entry for make.fun's 'Roast Your Wi-Fi'.
+"""Roast Your Wi-Fi, No Mercy — entry for make.fun.
 
-The whole entry is the single line in TEXT below: a one-line roast of
-slow Wi-Fi — so slow it buffers thoughts and loads a loading screen
-for the loading screen.
+One line, aimed at the home network and every betrayal it has
+buffered: a connection so slow it pre-loads its own loading
+screens. Running this program serves the roast into entry.txt in
+the harness output folder.
 """
 
 import os
 
-TEXT = (
-    "My Wi-Fi is so slow it buffers my thoughts \u2014 I asked it to "
-    "load a page and it came back with a loading screen for the "
-    "loading screen."
+ROAST = (
+    "My Wi-Fi is so slow it buffers my thoughts \u2014 I asked "
+    "it to load a page and it came back with a loading screen "
+    "for the loading screen."
 )
 
-OUTPUT_NAME = "entry.txt"
-MAX_CHARS = 280
+HARDEST = 180
+SERVE_AS = "entry.txt"
 
 
-def entry_text():
-    """Return the entry line exactly as it should be read by the judges."""
-    return TEXT
+def the_roast():
+    """Return the roast once it clears the 180-character gate.
+
+    No mercy, but there is a length limit: even a betrayal this
+    deep has to fit on one line.
+    """
+    if not 1 <= len(ROAST) <= HARDEST:
+        raise ValueError("roast must fit the 180-character gate")
+    return ROAST
 
 
-def write_entry(directory):
-    """Write the entry line into a fresh entry.txt inside directory."""
-    text = entry_text()
-    if not 1 <= len(text) <= MAX_CHARS:
-        raise ValueError(
-            "entry must be 1 to %d characters, got %d" % (MAX_CHARS, len(text))
-        )
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
-    path = os.path.join(directory, OUTPUT_NAME)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
+def serve(folder):
+    """Write the roast to entry.txt inside folder, exactly as told."""
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, SERVE_AS)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(the_roast())
 
 
 def main():
-    # The harness points MAKEFUN_OUTPUT_DIR at the folder it reads back;
-    # /output is only the local fallback for running the file by hand.
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    write_entry(out)
+    # The harness sets MAKEFUN_OUTPUT_DIR; /output is the fallback
+    # for running this file by hand.
+    serve(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 
 if __name__ == "__main__":
